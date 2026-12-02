@@ -94,6 +94,8 @@ Based on these challenges, we developed the idea of Maksab: a platform that brin
 
 **Key Features:** Neighborhood browsing by style, ranked venue listings, filtering by type and star rating.
 
+### Strengths & Weaknesses
+
 | Strengths | Weaknesses |
 |---|---|
 | Clear, well-scoped concept with an existing design and UI already drafted. | Concept is repetitive — similar neighborhood/city-guide platforms already exist. |
@@ -113,6 +115,8 @@ Based on these challenges, we developed the idea of Maksab: a platform that brin
 
 **Key Features:** Service booking, pet profiles, care reminders, and provider directory (per the team's UI design).
 
+### Strengths & Weaknesses
+
 | Strengths | Weaknesses |
 |---|---|
 | Detailed presentation and UI mockups already prepared. | Audience is narrow — only reaches pet-owning households. |
@@ -120,6 +124,7 @@ Based on these challenges, we developed the idea of Maksab: a platform that brin
 | Friendly, approachable product concept. | Lower overall social/economic impact compared to alternatives. |
 
 **Reason for Rejection:** The idea does not serve all members of the community — its audience is narrower than the broad, high-impact MVP the team wanted to build.
+
 #### Idea 3: NextCairn – Curriculum Analytics & Continuous Improvement Platform
 
 **Idea Owner:** Team
@@ -145,6 +150,7 @@ Based on these challenges, we developed the idea of Maksab: a platform that brin
 **Reason for Rejection:** Although it provides strong educational analytics, the team chose to focus on a solution with broader economic impact for local micro-entrepreneurs (**Maksab**).
 
 ---
+
 #### Idea 4: Maksab – Platform for Home-Based & Family-Production Businesses ✅ Selected
 **Idea Owner:** Team
 
@@ -156,12 +162,13 @@ Based on these challenges, we developed the idea of Maksab: a platform that brin
 
 **Key Features:** A training academy (craft and business workshops), a wholesale resource marketplace, a smart pricing calculator (material cost + labor + packaging → recommended sale price and margin), and a directory of trusted service partners.
 
+### Strengths & Weaknesses
+
 | Strengths | Weaknesses |
 |---|---|
 | Realistic problem drawn directly from the team's own context and observation. | Requires collecting reliable data from suppliers and service partners. |
 | No single existing platform combines training, wholesale sourcing, pricing, and a partner directory. | Building trust with wholesale suppliers and trainers takes time. |
-| Broad, inclusive target audience across many craft and food categories. | Wider feature set (four core modules) increases MVP scope to manage carefully. |
-| Aligns with national interest in supporting small and home-based enterprises. | |
+| Broad, inclusive target audience across many craft and food categories, aligned with national interest in supporting small and home-based enterprises. | Wider feature set (four core modules) increases MVP scope to manage carefully. |
 
 **Reason for Selection:** Highest evaluation score — realistic, solves a real problem from the team's own context, and serves a broad, underserved segment (unlike PetCare) with an original angle (unlike the Riyadh guide).
 
