@@ -6,10 +6,10 @@ Maksab (مكسب) is a B2B wholesale marketplace with a smart pricing calculator
 
 | Member | Stage 4 role |
 |---|---|
-| Bayadir Aldossari | Project Manager and Frontend Developer (React) |
-| Reem Alanazi | Backend Developer (Flask/Python) and engineering contributions |
-| Shomokh Aldosari | [Insert Shomokh's Stage 4 role] |
-| Shahad Alharbi | Development and testing contributions; GitHub Projects board management |
+| Bayadir Aldossari | Project Manager (PM), Frontend Developer (React), Meeting Documentation, and `README.md` Restructuring & Updates |
+| Shomokh Aldosari | Frontend Developer (React) and Presentation Slides |
+| Reem Alanazi | Backend Developer (Flask/Python) and Quality Assurance / Source Control Management (QA & SCM) |
+| Shahad Alharbi | Backend Developer (Flask/Python), Database Management, Application Deployment & Hosting, GitHub Project Tracking, and Quality Assurance / Source Control Management (QA & SCM) |
 
 ### Sprint Plan and Progress
 
@@ -45,14 +45,14 @@ Related testing task: `#164` – Evaluate and implement Pytest for API endpoint 
 | # | Planned | What happened | Handling |
 |---|---|---|---|
 | D1 | Track all sprints on Trello | Trello requested a paid subscription | Tracking moved to GitHub Projects |
-| D2 | Complete 2 items in Week 5 (#110) | 1 of 2 completed | Open item: [name]. Decision: [completed later / deferred / dropped, and why] |
-| D3 | Complete 16 items in Week 6 (#111) | 12 of 16 completed | Open items: [names]. Decision for each: [completed later / deferred / dropped, and why] |
+| D2 | Complete 2 items in Week 5 (#110) | 1 of 2 completed | Open item: [Insert remaining item in #110]. Decision: Completed after finishing core foundational tasks; new tasks were only started once prerequisite tasks were completed |
+| D3 | Complete 16 items in Week 6 (#111) | 12 of 16 completed | Open items: `#114` (Unit & Integration Testing), `#115` (Optional UX Features), `#157` (Moyasar Payment Gateway Frontend Integration), `#165` (Cloudinary Setup & Infrastructure Maintenance). Decision: Completed/addressed after finishing core foundational tasks; new tasks were only started once prerequisite tasks were completed |
 
 Issues #110 and #111 appear in the `Done` column although some of their items are not complete. The table above records the remaining work.
 
 ### Collaboration, Git Workflow, and Code Review
 
-**Coordination:** [Insert how the team communicated, how often it met, and where decisions were recorded]
+**Coordination:** The team coordinated through the **Maksab (`مكسب | Maksab`) Discord server** (using dedicated channels such as `#important-links`, `#announcements`, `#tasks-and-todo`, `#meeting-notes`, `#backend-dev`, `#frontend-dev`, and `#api-integration`) alongside a **WhatsApp group** for fast daily check-ins and immediate blocker resolution. Meeting notes and documentation were maintained by Bayadir Aldossari, and sprint status was tracked via GitHub Projects.
 
 **Git workflow** (as planned in the Stage 3 SCM strategy):
 
@@ -73,9 +73,9 @@ Issues #110 and #111 appear in the `Done` column although some of their items ar
 
 ### Quality Assurance
 
-* API endpoint testing with Pytest (`#164`).
-* Test coverage of about 67%.
-* Testing documentation: [Insert link to TESTING.md]
+- API endpoint testing with Pytest (`#164`).
+- Test coverage of about 67%.
+- Testing documentation: [Insert link to TESTING.md]
 
 ### Deliverables
 
@@ -84,7 +84,7 @@ Issues #110 and #111 appear in the `Done` column although some of their items ar
 | Live MVP | <https://maksab.website> |
 | GitHub Projects board | <https://github.com/users/shahadeissaalharbi/projects/4> |
 | Previous Trello board | [Trello board](<https://trello.com/invite/b/6accfb87d9bf5b57e794af71/ATTIb75eff0098d4dca43d6d49a797d4af11353050F1/مَكْسَب-maksab>) |
-| Source repository | [[Insert Source Repository Link](https://github.com/shahadeissaalharbi/maksab.git)] |
+| Source repository | <https://github.com/Ryma976/Portfolio_Project.git> |
 | Testing documentation | [Insert link to TESTING.md] |
 | Test coverage report | [Insert coverage report link or screenshot] |
 | Sprint planning | [docs/SPRINT_PLANNING.md](docs/SPRINT_PLANNING.md) |
