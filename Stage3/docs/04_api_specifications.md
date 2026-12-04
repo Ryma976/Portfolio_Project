@@ -2,179 +2,639 @@
 
 ## 1. Overview
 
-Maksab uses a Flask backend to handle requests from the frontend.
-The frontend sends requests to the backend to get product information,
-manage cart items, calculate prices, and place orders.
+Maksab uses a Flask backend to handle requests from the React frontend. All routes start with `/api`, and requests and responses use JSON. Protected routes require a JWT in the header: `Authorization: Bearer <token>`.
 
-The API uses JSON to exchange data between the frontend and backend.
-Some routes require a JWT token so the system can identify the logged-in user.
+All errors use one format:
 
-The API routes start with `/api`.
+```json
+{
+  "error": "Description of what went wrong"
+}
+```
+
+The values in the examples below are for illustration only.
 
 ## 2. Authentication
 
 ### POST /api/auth/register
 
-Creates a new account for a merchant or supplier.
+Creates a merchant or supplier account.
 
-The user provides the information needed to create an account.
-The backend checks the submitted data before saving the account.
+**Access:** Public
+
+**Request:**
+
+```json
+{
+  "name": "Sara Ahmed",
+  "email": "sara@example.com",
+  "password": "StrongPass123",
+  "phone": "0500000000",
+  "role": "merchant",
+  "business_name": "Sara Sweets"
+}
+```
+
+**Response `201 Created`:**
+
+```json
+{
+  "id": 1,
+  "email": "sara@example.com",
+  "role": "merchant"
+}
+```
+
+**Errors:** `400` invalid input, `409` email already registered.
 
 ### POST /api/auth/login
 
-Checks the user's login information.
+Checks the login details and returns a JWT.
 
-If the information is correct, the backend returns a JWT token.
-The frontend uses this token when accessing protected routes.
+**Access:** Public
+
+**Request:**
+
+```json
+{
+  "email": "sara@example.com",
+  "password": "StrongPass123"
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "token": "<jwt>",
+  "user": {
+    "id": 1,
+    "name": "Sara Ahmed",
+    "role": "merchant"
+  }
+}
+```
+
+**Errors:** `401` invalid credentials.
 
 ### GET /api/users/me
 
-Returns information about the currently logged-in user.
+Returns the logged-in user.
 
-A valid JWT token is required.
+**Access:** Logged-in user
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "id": 1,
+  "name": "Sara Ahmed",
+  "email": "sara@example.com",
+  "phone": "0500000000",
+  "role": "merchant",
+  "business_name": "Sara Sweets"
+}
+```
+
+**Errors:** `401` not logged in.
 
 ## 3. Categories and Products
 
 ### GET /api/categories
 
-Returns the available product categories.
+Returns the product categories.
 
-Merchants can use the categories to find the materials they need.
+**Access:** Public
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "categories": [
+    {
+      "id": 3,
+      "name": "Boxes",
+      "type": "packaging"
+    }
+  ]
+}
+```
 
 ### GET /api/products
 
-Returns the products available on Maksab.
+Returns the available products.
 
-The request can include a category filter to help merchants find
-specific materials or products.
+**Access:** Public
+
+**Query parameters:** `search`, `category_id`, `in_stock` (all optional).
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "products": [
+    {
+      "id": 10,
+      "supplier_id": 2,
+      "category_id": 3,
+      "name": "Kraft Paper Box",
+      "price": 1.5,
+      "unit": "piece",
+      "moq": 100,
+      "stock_status": "in_stock",
+      "image_url": "https://example.com/box.jpg"
+    }
+  ]
+}
+```
 
 ### GET /api/products/{product_id}
 
-Returns the details of a selected product.
+Returns the details of one product.
 
-The response may include the product name, price, description,
-and supplier information.
+**Access:** Public
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "id": 10,
+  "supplier_id": 2,
+  "category_id": 3,
+  "name": "Kraft Paper Box",
+  "price": 1.5,
+  "unit": "piece",
+  "moq": 100,
+  "stock_status": "in_stock",
+  "image_url": "https://example.com/box.jpg",
+  "description": "Food-safe packaging box"
+}
+```
+
+**Errors:** `404` product not found.
 
 ### POST /api/products
 
-Allows a supplier to add a new product.
+Adds a product.
 
-The backend checks the submitted product information before saving it.
-Only suppliers with the required permissions can use this route.
+**Access:** Supplier
+
+**Request:**
+
+```json
+{
+  "category_id": 3,
+  "name": "Kraft Paper Box",
+  "price": 1.5,
+  "unit": "piece",
+  "moq": 100,
+  "stock_status": "in_stock",
+  "image_url": "https://example.com/box.jpg",
+  "description": "Food-safe packaging box"
+}
+```
+
+**Response `201 Created`:**
+
+```json
+{
+  "id": 10,
+  "supplier_id": 2,
+  "category_id": 3,
+  "name": "Kraft Paper Box",
+  "price": 1.5,
+  "unit": "piece",
+  "moq": 100,
+  "stock_status": "in_stock",
+  "image_url": "https://example.com/box.jpg",
+  "description": "Food-safe packaging box"
+}
+```
+
+**Errors:** `400` invalid input, `401` not logged in, `403` not a supplier.
 
 ### PATCH /api/products/{product_id}
 
-Updates the details of a product owned by the supplier.
+Updates a product owned by the supplier. Send only the fields that change.
 
-The backend checks that the supplier has permission to update the product.
+**Access:** Supplier (owner)
+
+**Request:**
+
+```json
+{
+  "price": 1.75,
+  "stock_status": "out_of_stock"
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "id": 10,
+  "supplier_id": 2,
+  "category_id": 3,
+  "name": "Kraft Paper Box",
+  "price": 1.75,
+  "unit": "piece",
+  "moq": 100,
+  "stock_status": "out_of_stock",
+  "image_url": "https://example.com/box.jpg",
+  "description": "Food-safe packaging box"
+}
+```
+
+**Errors:** `400` invalid input, `403` not the owner, `404` product not found.
 
 ### DELETE /api/products/{product_id}
 
-Removes a product owned by the supplier.
+Removes a product from the marketplace. A product that appears in past orders is not hard-deleted; it is marked out of stock so order history stays valid.
 
-The backend checks ownership before processing the request.
+**Access:** Supplier (owner)
+
+**Request body:** none
+
+**Response `204 No Content`:** no body
+
+**Errors:** `403` not the owner, `404` product not found.
 
 ## 4. Cart
 
 ### GET /api/cart
 
-Returns the current user's cart and its items.
+Returns the merchant's cart.
+
+**Access:** Merchant
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "cart_id": 5,
+  "items": [
+    {
+      "item_id": 7,
+      "product_id": 10,
+      "supplier_id": 2,
+      "quantity": 200,
+      "unit_price": 1.5,
+      "subtotal": 300.0
+    }
+  ],
+  "total": 300.0
+}
+```
+
+**Errors:** `401` not logged in.
 
 ### POST /api/cart/items
 
-Adds a product to the cart or updates its quantity,
-depending on the agreed cart design.
+Adds a product to the cart, or updates its quantity if it is already there. Items can come from different suppliers.
+
+**Access:** Merchant
+
+**Request:**
+
+```json
+{
+  "product_id": 10,
+  "quantity": 200
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "cart_id": 5,
+  "items": [
+    {
+      "item_id": 7,
+      "product_id": 10,
+      "supplier_id": 2,
+      "quantity": 200,
+      "unit_price": 1.5,
+      "subtotal": 300.0
+    }
+  ],
+  "total": 300.0
+}
+```
+
+**Errors:** `400` quantity below MOQ or product out of stock, `404` product not found.
 
 ### PATCH /api/cart/items/{item_id}
 
-Changes the quantity of an item already in the cart.
+Changes the quantity of a cart item.
 
-The backend checks that the quantity is valid.
+**Access:** Merchant
+
+**Request:**
+
+```json
+{
+  "quantity": 200
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "cart_id": 5,
+  "items": [
+    {
+      "item_id": 7,
+      "product_id": 10,
+      "supplier_id": 2,
+      "quantity": 200,
+      "unit_price": 1.5,
+      "subtotal": 300.0
+    }
+  ],
+  "total": 300.0
+}
+```
+
+**Errors:** `400` quantity below MOQ, `404` item not found.
 
 ### DELETE /api/cart/items/{item_id}
 
 Removes an item from the cart.
 
-The user can manage items from different suppliers
-before moving to checkout.
+**Access:** Merchant
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "cart_id": 5,
+  "items": [],
+  "total": 0.0
+}
+```
+
+**Errors:** `404` item not found.
 
 ## 5. Checkout and Payments
 
 ### POST /api/checkouts
 
-Creates a checkout from the items in the cart.
+Creates a checkout from the cart, with one order per supplier. It checks that the location is inside Riyadh and returns the delivery fees before payment.
 
-The backend checks the selected products, quantities, prices,
-and other required information.
+**Access:** Merchant
 
-If the cart contains products from different suppliers,
-the checkout can create a separate order for each supplier.
-The merchant completes one payment for the checkout.
+**Request:**
+
+```json
+{
+  "delivery_address": "Al Olaya, Riyadh",
+  "latitude": 24.6949,
+  "longitude": 46.6803
+}
+```
+
+**Response `201 Created`:**
+
+```json
+{
+  "checkout_id": 20,
+  "total": 325.0,
+  "status": "pending_payment",
+  "orders": [
+    {
+      "order_id": 31,
+      "supplier_id": 2,
+      "total": 300.0,
+      "delivery_fee": 25.0
+    }
+  ]
+}
+```
+
+**Errors:** `400` empty cart or location outside Riyadh.
 
 ### GET /api/checkouts/{checkout_id}
 
-Returns the details and payment status of a checkout.
+Returns a checkout and its payment status.
 
-The backend checks that the user is allowed to access the checkout.
+**Access:** Merchant (owner)
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "checkout_id": 20,
+  "total": 325.0,
+  "status": "paid",
+  "orders": [
+    {
+      "order_id": 31,
+      "supplier_id": 2,
+      "total": 300.0,
+      "delivery_fee": 25.0
+    }
+  ]
+}
+```
+
+**Errors:** `403` not the owner, `404` checkout not found.
 
 ### POST /api/checkouts/{checkout_id}/payment
 
-Starts the payment process for a checkout using Moyasar.
+Starts a Moyasar payment for a checkout. The amount is taken from the database, not from the browser.
 
-The backend prepares the payment request and returns the information
-needed by the frontend to continue the payment process.
+**Access:** Merchant (owner)
 
-The payment integration will use Moyasar's Sandbox environment during testing.
+**Request:**
+
+```json
+{
+  "token": "token_xxxxxxxx"
+}
+```
+
+**Response `201 Created`:**
+
+```json
+{
+  "payment_id": 12,
+  "status": "pending",
+  "redirect_url": "<bank verification URL>"
+}
+```
+
+**Errors:** `400` invalid token, `404` checkout not found, `409` checkout already paid.
 
 ### POST /api/webhooks/moyasar
 
-Receives payment notifications from Moyasar.
+Receives payment notifications from Moyasar (main fields shown; amounts are in halalas). The backend checks `secret_token` and verifies the status and amount with Moyasar before updating the checkout and orders.
 
-The backend validates the notification and verifies the payment status
-and amount with Moyasar before updating the checkout and related orders.
+**Access:** Moyasar (secret token)
 
-The webhook must not rely only on information sent by the browser.
+**Request:**
+
+```json
+{
+  "type": "payment_paid",
+  "secret_token": "<webhook secret>",
+  "data": {
+    "id": "<moyasar payment id>",
+    "status": "paid",
+    "amount": 32500,
+    "currency": "SAR"
+  }
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "received": true
+}
+```
+
+**Errors:** `401` invalid secret token.
 
 ## 6. Orders
 
 ### GET /api/orders
 
-Returns the orders belonging to the logged-in merchant.
+Returns the logged-in merchant's orders.
+
+**Access:** Merchant
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "orders": [
+    {
+      "order_id": 31,
+      "supplier_id": 2,
+      "total": 300.0,
+      "delivery_fee": 25.0,
+      "status": "paid",
+      "created_at": "2026-12-01T10:00:00Z"
+    }
+  ]
+}
+```
+
+**Errors:** `401` not logged in.
 
 ### GET /api/orders/{order_id}
 
-Returns the details of a selected order.
+Returns the details of one order.
 
-The backend checks that the user has permission to view it.
+**Access:** Merchant (owner)
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "order_id": 31,
+  "supplier_id": 2,
+  "total": 300.0,
+  "delivery_fee": 25.0,
+  "status": "paid",
+  "created_at": "2026-12-01T10:00:00Z",
+  "items": [
+    {
+      "product_id": 10,
+      "quantity": 200,
+      "unit_price": 1.5
+    }
+  ]
+}
+```
+
+**Errors:** `403` not allowed, `404` order not found.
 
 ### GET /api/supplier/orders
 
-Returns the orders assigned to the logged-in supplier.
+Returns the paid orders assigned to the logged-in supplier.
 
-This allows suppliers to view orders that contain their products.
+**Access:** Supplier
+
+**Request body:** none
+
+**Response `200 OK`:**
+
+```json
+{
+  "orders": [
+    {
+      "order_id": 31,
+      "supplier_id": 2,
+      "total": 300.0,
+      "delivery_fee": 25.0,
+      "status": "paid",
+      "created_at": "2026-12-01T10:00:00Z",
+      "delivery_address": "Al Olaya, Riyadh"
+    }
+  ]
+}
+```
+
+**Errors:** `401` not logged in, `403` not a supplier.
 
 ### PATCH /api/supplier/orders/{order_id}/status
 
-Allows a supplier to update the status of an order they are responsible for.
+Updates the order status to `processing`, `shipped`, or `delivered`.
 
-The backend checks the supplier's permissions and validates the new status
-before saving the change.
+**Access:** Supplier (owner)
+
+**Request:**
+
+```json
+{
+  "status": "processing"
+}
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "order_id": 31,
+  "status": "processing"
+}
+```
+
+**Errors:** `400` invalid status, `403` not the owner, `404` order not found.
 
 ## 7. Smart Pricing Calculator
 
 ### POST /api/calculator/price
 
-Calculates the production cost and suggested selling price
-for a product.
+Calculates the production cost, suggested selling price, and profit. The costs are totals for the whole batch, and `profit_margin` is a percentage of the selling price.
 
-The request includes the material cost, packaging cost, labor cost,
-number of units produced, and desired profit margin.
+**Access:** Merchant
 
-The backend calculates the total production cost, cost per unit,
-suggested selling price, and expected profit per unit.
+**Request:**
 
-#### Example Request
-
+```json
 {
   "material_cost": 20.0,
   "packaging_cost": 5.0,
@@ -182,51 +642,44 @@ suggested selling price, and expected profit per unit.
   "quantity": 10,
   "profit_margin": 30
 }
+```
 
-In this example, the costs are the total costs for producing 10 units.
-The profit margin is entered as a percentage.
+**Response `200 OK`:**
 
-#### Example Response
-
+```json
 {
   "total_production_cost": 35.0,
   "cost_per_unit": 3.5,
   "suggested_price_per_unit": 5.0,
   "expected_profit_per_unit": 1.5
 }
+```
 
-The total production cost is 35 SAR, and the cost per unit is 3.50 SAR.
-With a 30% profit margin based on the selling price, the suggested
-selling price is 5.00 SAR per unit.
+**Errors:** `400` negative costs, quantity not greater than zero, or margin outside 0 to less than 100.
 
 ## 8. External APIs
 
 ### Moyasar
+Moyasar processes payments, including 3D Secure bank verification, and sends webhook notifications. The Sandbox environment is used for testing. Card details are never stored in the Maksab database.
 
-Moyasar is used to process payments.
+### TomTom Maps
+TomTom Maps displays the interactive map where merchants pin their delivery location, and provides the distance used for the delivery fee.
 
-Maksab uses the Sandbox environment for payment testing.
-The backend verifies payment information before confirming an order.
-
-Card details should not be stored in the Maksab database.
-
-### Google Maps
-
-Google Maps is used to display an interactive map and help merchants
-select or mark a location.
-
-The exact integration depends on the final frontend and backend design.
+It was chosen because:
+* It provides a web maps SDK that supports interactive pin selection.
+* It offers search and routing services in addition to map display.
+* One provider covers both the map and the distance calculation.
 
 ## 9. HTTP Status Codes
 
-The API may return the following status codes:
-
-- `200 OK` — The request was completed successfully.
-- `201 Created` — A new resource was created.
-- `400 Bad Request` — The request contains invalid information.
-- `401 Unauthorized` — The user is not authenticated or the token is invalid.
-- `403 Forbidden` — The user does not have permission to perform the action.
-- `404 Not Found` — The requested resource does not exist.
-- `500 Internal Server Error` — An unexpected server error occurred.
-
-Error responses should include a message explaining what went wrong.
+| Code | Meaning |
+| :--- | :--- |
+| `200 OK` | The request succeeded. |
+| `201 Created` | A new resource was created. |
+| `204 No Content` | The request succeeded with no response body. |
+| `400 Bad Request` | The request contains invalid information. |
+| `401 Unauthorized` | The user is not authenticated or the token is invalid. |
+| `403 Forbidden` | The user does not have permission. |
+| `404 Not Found` | The resource does not exist. |
+| `409 Conflict` | The request conflicts with existing data. |
+| `500 Internal Server Error` | An unexpected server error occurred. |
