@@ -1,7 +1,7 @@
 # 3. Sequence Diagrams
 
 ## Overview
-This section shows sequence diagrams for 3 key use cases in the Maksab platform.
+This section shows sequence diagrams for three key use cases in the Maksab platform.
 
 ---
 
@@ -22,7 +22,7 @@ sequenceDiagram
     alt Email exists
         Backend-->>Frontend: Error: Email already registered
         Frontend-->>User: Show registration error
-    else Email new
+    else Email is new
         Backend->>Backend: Hash password
         Backend->>Database: Save new user
         Database-->>Backend: User saved
@@ -37,7 +37,7 @@ sequenceDiagram
     Backend->>Backend: Check password
 
     alt Password correct
-        Backend->>Backend: Generate JWT token
+        Backend->>Backend: Generate JWT
         Backend-->>Frontend: Return token & profile
         Frontend->>Frontend: Save token
         Frontend-->>User: Open dashboard
@@ -47,13 +47,13 @@ sequenceDiagram
     end
 ```
 ---
-# 3.2 Use Case 2: Checkout and Payment Flow
+## 3.2 Use Case 2: Checkout and Payment Flow
 ```mermaid
 sequenceDiagram
     actor Merchant
     participant Frontend
     participant Backend
-    participant Maps as Google Maps
+    participant Maps as TomTom
     participant Database
     participant Moyasar
 
@@ -66,50 +66,55 @@ sequenceDiagram
     Backend->>Backend: Check if inside Riyadh
     Backend->>Database: Get cart items per supplier
     Database-->>Backend: Cart items
-    Backend->>Database: Create checkout & orders (Status: Pending)
+    Backend->>Maps: Get distance to each supplier
+    Maps-->>Backend: Distances
+    Backend->>Backend: Calculate delivery fees
+    Backend->>Database: Create checkout & orders (pending_payment)
     Database-->>Backend: Saved
-    Backend-->>Frontend: Return Checkout ID & Total
+    Backend-->>Frontend: Return checkout ID, delivery fees & total
 
     Merchant->>Frontend: Enter card details
-    Frontend->>Moyasar: Send card info for token
+    Frontend->>Moyasar: Send card info to create token
     Moyasar-->>Frontend: Return payment token
-    Frontend->>Backend: POST /api/payments (Send token)
+    Frontend->>Backend: POST /api/checkouts/{checkout_id}/payment (token)
     Backend->>Moyasar: Process payment
     Moyasar-->>Backend: Return bank redirect link
+    Backend->>Database: Save payment (pending)
     Backend-->>Frontend: Send redirect link
     Frontend->>Merchant: Redirect to bank verification
 
     Merchant->>Moyasar: Complete bank verification
-    Moyasar-->>Backend: Webhook: Payment status update
+    Moyasar->>Backend: POST /api/webhooks/moyasar
+    Backend-->>Moyasar: 200 OK
     Backend->>Moyasar: Verify payment status & amount
-    Moyasar-->>Backend: Confirmed
+    Moyasar-->>Backend: Verified result
 
-    alt Payment Success
-        Backend->>Database: Update status to "Paid"
+    alt Payment successful
+        Backend->>Database: Mark payment, checkout & orders as paid
         Backend->>Database: Clear cart
-        Backend-->>Moyasar: 200 OK
-        Frontend-->>Merchant: Show order confirmation
-    else Payment Failed
-        Backend->>Database: Update status to "Failed"
-        Backend-->>Moyasar: 200 OK
-        Frontend-->>Merchant: Show payment failed
+    else Payment failed
+        Backend->>Database: Mark payment & checkout as failed
     end
 
+    Moyasar-->>Frontend: Redirect merchant back to Maksab
+    Frontend->>Backend: GET /api/checkouts/{checkout_id}
+    Backend-->>Frontend: Return payment status
+    Frontend-->>Merchant: Show confirmation or failure message
 ```
 ---
-# 3.3 Use Case 3: Pricing Calculator
+## 3.3 Use Case 3: Pricing Calculator
 ```mermaid
 sequenceDiagram
     actor Merchant
     participant Frontend
     participant Backend
 
-    Merchant->>Frontend: Enter costs, quantity & profit %
+    Merchant->>Frontend: Enter costs, quantity & profit margin
     Frontend->>Backend: POST /api/calculator/price
 
     alt Valid numbers
         Backend->>Backend: Calculate total & unit cost
-        Backend->>Backend: Calculate selling price & net profit
+        Backend->>Backend: Calculate selling price & profit
         Backend-->>Frontend: Return calculated values
         Frontend-->>Merchant: Show cost, price & profit
     else Invalid numbers
@@ -117,3 +122,5 @@ sequenceDiagram
         Frontend-->>Merchant: Show input error
     end
 ```
+
+   
