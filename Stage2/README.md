@@ -1,251 +1,158 @@
-# Stage 2: Project Charter
+# Maksab – Stage 2: Project Charter
 
-## 📌 Project Information
+## 1. Project Overview
 
-**Project:** Maksab (مَكْسَب)  
-**Stage:** Stage 2 – Project Charter  
-**Date:** September 2026
+Maksab is a B2B wholesale marketplace designed to connect home-based businesses and productive families with wholesale suppliers in Saudi Arabia.
 
-### 👥 Team Members
+The platform aims to simplify wholesale purchasing, provide transparent product pricing, and help small businesses make informed purchasing decisions through an integrated Smart Pricing Calculator.
 
-- **Bayadir Aldossari** — Project Manager & Full-Stack Lead
-- **Reem Alanazi** — Technical & Architecture Lead
-- **Shomukh Aldosari** — Lead Frontend Engineer
-- **Shahad Alharbi** — Lead Backend Engineer
+## 2. Project Objectives
 
----
+The main objectives of Maksab are:
 
-# 1. Project Objectives
+- Develop a B2B marketplace connecting merchants with wholesale suppliers.
+- Provide a Smart Pricing Calculator to help merchants calculate product costs and selling prices.
+- Integrate online payment services through Moyasar Payment Gateway.
+- Integrate location and mapping services through TomTom Maps API.
+- Improve the purchasing experience for home-based businesses.
+- Provide a responsive and user-friendly web application.
 
-## Purpose
+## 3. Project Stakeholders
 
-Maksab is a digital platform designed for Saudi home-based and
-family-production businesses. It helps entrepreneurs calculate product
-costs, find wholesale suppliers and business resources, and access
-services that support their business growth.
-
-## Objectives
-
-- **Smart Pricing:** By the final project presentation, deliver a pricing
-  calculator that accepts material, packaging, and labor costs and displays
-  the total production cost, suggested selling price, and profit margin. Verify
-  its calculations using documented test cases.
-
-- **Wholesale Sourcing:** By the final project presentation, provide a
-  searchable and filterable catalog of wholesale raw materials and packaging,
-  with a cart that displays the selected items and an estimated total. Verify
-  this flow with documented test cases.
-
-
-
----
-
-# 2. Stakeholders and Team Roles
-
-## Stakeholders
-
-| Stakeholder | Type | Role |
-|---|---|---|
-| Bayadir Aldossari | Internal | Project Manager & Full-Stack Lead |
-| Reem Alanazi | Internal | Technical & Architecture Lead |
-| Shomukh Aldosari | Internal | Lead Frontend Engineer |
-| Shahad Alharbi | Internal | Lead Backend Engineer |
-| Project Instructor / Tutor | Internal | Guidance, feedback, and evaluation |
-| Home-Based Businesses | External | Primary target users |
-| Suppliers | External | Provide raw materials and packaging products |
-
-### 👥 Team Responsibilities
-
-> **Note:** All team members actively contribute to **Full-Stack Development** (React.js Frontend & Flask/PostgreSQL Backend) across the platform, alongside their core leadership focus below:
-
-#### Bayadir Aldossari
-* Project coordination and planning.
-* Task and progress tracking.
-* Team communication and scheduling.
-* Full-stack feature integration.
-
-#### Reem Alanazi
-* Technical direction.
-* Software architecture.
-* Frontend and backend integration.
-* Technical decision-making.
-
-#### Shomukh Aldosari
-* Frontend user interface implementation.
-* Responsive web design and styling.
-* Frontend functionality and state management.
-* Full-stack API integration.
-
-#### Shahad Alharbi
-* Backend REST API implementation.
-* PostgreSQL database integration and ORM modeling.
-* Server-side business logic and external integrations.
-* Full-stack component testing.
-
----
-
-# 3. Project Scope
-
-## 3.1 In-Scope
-
-The MVP will focus on the **Mediator Platform Model** connecting home-based businesses with wholesale suppliers, and will include four core modules:
-
-### 🧮 1. Smart Pricing Calculator
-* Material cost input.
-* Packaging cost input.
-* Labor/time cost input.
-* Automated production cost calculation.
-* Suggested selling price & profit margin calculation.
-
-### 📦 2. Wholesale Marketplace
-* Raw-material and packaging supplier listings.
-* Wholesale product catalog with search and filtering.
-* Interactive shopping cart & total order cost estimation.
-* Direct messaging/inquiry channel between home businesses and suppliers.
-
-### 💳 3. Live Payment Integration
-* Direct online payment gateway integration (**Moyasar / Tap API**).
-* Secure transaction processing for wholesale orders.
-* Digital order receipts and transaction history.
-
-### 📍 4. Location & Maps Services
-* Integrated **Google Maps API** for precise location selection in Riyadh.
-* Location-based supplier discovery.
-* Dynamic estimated delivery cost calculation based on distance.
-
-
-
-
-
-### 3.2 Technical Scope
-
-> 💡 **Architecture Overview:** Decoupled Full-Stack Architecture communicating via secure JSON RESTful APIs.
-
-| Component | Technology / Stack | Details & Responsibility |
-| :--- | :--- | :--- |
-| **🎨 Frontend** | **React.js** | Single-Page Application (SPA), Component-based UI (HTML5, CSS3/Tailwind, ES6+ JS) with Axios for API requests. |
-| **⚙️ Backend** | **Python / Flask** | Lightweight RESTful API Microservices enforcing the **Facade Structural Pattern**. |
-| **🗄️ Database** | **PostgreSQL** | Relational Database managed seamlessly via **SQLAlchemy ORM**. |
-| **💳 Payments** | **Moyasar / Tap API** | Live payment gateway integration for secure wholesale order processing. |
-| **📍 Logistics** | **Google Maps API** | Location selection, geolocation, and dynamic delivery cost calculations. |
-
----
-
-#### 🔌 External Integrations & APIs
-
-| API Service | Integration Purpose |
-| :--- | :--- |
-| **Payment Gateway** | Live transaction processing using **Moyasar / Tap API**. |
-| **Maps & Geolocation** | Location picking & dynamic delivery pricing using **Google Maps API**. |
-| **API Contract** | Fully decoupled **React (Client) ↔ Flask (Server)** communication via JSON REST APIs. |
-
----
-
-## 4. Out-of-Scope
-
-> ⚠️ **Scope Boundary:** The following features and services are explicitly excluded from the current MVP version and planned for future releases.
-
-| Excluded Feature / Service | Description |
-| :--- | :--- |
-| 🎓 **Training Academy & Workshops** | Educational workshops, skill-building content, and learning resources. |
-| 🤝 **Partner Directory** | Directory for third-party providers (photographers, designers, refrigerated transport). |
-| 📱 **Native Mobile Applications** | Dedicated iOS & Android native apps (MVP is strictly a Responsive Web App). |
-| 🚚 **Real-Time GPS Tracking** | Dynamic driver tracking on live maps. |
-| 📊 **Advanced AI Analytics** | AI-based financial analytics, sales forecasting, or complex demand reporting. |
-| 🔄 **Automated ERP Sync** | Direct automated inventory synchronization with suppliers' internal ERPs. |
-
-> 📌 **Note:** The current MVP strictly focuses on establishing the core **Mediator Platform model**, **Smart Pricing Calculator**, **Live Payment Integration**, and **Google Maps Services**.
-
----
-
-# 5. Project Risks
-
-| Risk | Mitigation |
+| Stakeholder | Role |
 |---|---|
-| Limited development time | Prioritize core MVP features and avoid unnecessary functionality. |
-| Difficulty obtaining reliable supplier data | Use a controlled dataset for the MVP. |
-| Limited experience with some technologies | Allocate early time for learning and prototyping. |
-| Frontend/backend integration issues | Define APIs early and test integration regularly. |
-| Large feature scope | Divide features into smaller tasks and prioritize essential functionality. |
-| Team delays or blockers | Track tasks regularly and communicate blockers early. |
+| Project Team | Responsible for planning, development, and delivery. |
+| Project Supervisor | Provides guidance and evaluates project progress. |
+| Merchants | Home-based businesses and productive families using the platform. |
+| Suppliers | Businesses providing wholesale products. |
+| Moyasar | External payment gateway provider. |
+| TomTom | External maps and location services provider. |
+
+## 4. Team Roles and Responsibilities
+
+| Team Member | Role | Responsibilities |
+|---|---|---|
+| Bayadir Aldossari | Project Manager & Full-Stack Lead | Project coordination, planning, and overall development supervision. |
+| Reem Alanazi | Technical & Architecture Lead | System architecture, technical documentation, and API specifications. |
+| Shomukh Aldosari | Lead Frontend Engineer | Frontend development and user interface implementation. |
+| Shahad Alharbi | Lead Backend Engineer | Backend development, database integration, and API implementation. |
+
+## 5. Project Scope
+
+### 5.1 In-Scope
+
+The following features are included in the MVP:
+
+- User registration and authentication.
+- Merchant and supplier accounts.
+- Wholesale product listings.
+- Product browsing and search.
+- Shopping cart functionality.
+- Smart Pricing Calculator.
+- Online payment integration using Moyasar.
+- Location and mapping services using TomTom Maps API.
+- Responsive web application.
+
+### 5.2 Out-of-Scope
+
+The following features are excluded from the MVP:
+
+- Training Academy and Workshops.
+- Partner Directory.
+- Native mobile applications.
+- Real-time GPS tracking.
+- Advanced AI analytics.
+- Automated ERP system integration.
+
+These features may be considered for future development.
+
+## 6. Technical Scope
+
+| Component | Technology |
+|---|---|
+| Frontend | React.js |
+| Backend | Python – Flask |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Payment Gateway | Moyasar |
+| Maps and Location Services | TomTom Maps API |
+| Containerization | Docker |
+| Development Environment | Docker Compose |
+
+## 7. External Integrations
+
+| Integration | Purpose |
+|---|---|
+| Moyasar Payment Gateway | Processing online payments. |
+| TomTom Maps API | Providing maps and location-based services. |
+| REST API | Communication between frontend and backend. |
+
+## 8. Project Risks
+
+| Risk | Likelihood | Impact | Owner | Mitigation | Trigger |
+|---|---|---|---|---|---|
+| Limited development time | High | High | Project Manager | Establish milestones and prioritize MVP features. | Delays in completing tasks. |
+| Unreliable supplier data | Medium | High | Backend Lead | Validate supplier information and product data. | Missing or inaccurate product information. |
+| Limited technical experience | Medium | Medium | Technical Lead | Research technologies and conduct technical reviews. | Repeated implementation difficulties. |
+| Frontend and backend integration issues | Medium | High | Frontend and Backend Leads | Define API contracts and test integrations regularly. | API communication failures. |
+| Scope expansion | Medium | High | Project Manager | Follow MVP priorities and control additional requests. | New features added during development. |
+| Team delays | Medium | Medium | Project Manager | Monitor task progress and redistribute workloads when necessary. | Missed internal deadlines. |
+| Payment gateway integration issues | Medium | High | Backend Lead | Test Moyasar integration using its sandbox environment. | Payment requests fail or return unexpected responses. |
+| Maps API configuration issues | Medium | Medium | Technical Lead | Verify TomTom API configuration and test location services. | Maps fail to load or location requests fail. |
+
+## 9. High-Level Project Plan
+
+The project is divided into five main stages.
+
+| Stage | Description | Duration | Start Date | End Date |
+|---|---|---|---|---|
+| Stage 1 | Idea Development | 2 Weeks | TBD | TBD |
+| Stage 2 | Project Charter | 2 Weeks | TBD | TBD |
+| Stage 3 | Technical Documentation | 2 Weeks | TBD | TBD |
+| Stage 4 | MVP Development | 4 Weeks | TBD | TBD |
+| Stage 5 | Project Closure | 2 Weeks | TBD | TBD |
+
+**Total Project Duration: 12 Weeks**
+
+*Note: Actual start and end dates must be added according to the project schedule.*
+
+## 10. Unique Value Proposition
+
+Maksab provides a centralized B2B wholesale marketplace that helps home-based businesses and productive families access wholesale suppliers while making better pricing decisions.
+
+The Smart Pricing Calculator helps merchants understand product costs and determine suitable selling prices.
+
+## 11. Core Workflow
+
+1. A merchant registers and logs into the platform.
+2. The merchant browses available wholesale products.
+3. The merchant selects products and adds them to the shopping cart.
+4. The merchant uses the Smart Pricing Calculator to estimate costs and selling prices.
+5. The merchant proceeds to checkout.
+6. The payment is processed through Moyasar.
+7. The order information is stored and made available to the relevant supplier.
+
+## 12. Business Model
+
+Maksab may generate revenue through the following channels:
+
+- Supplier commissions after the MVP phase.
+- Premium services for merchants and suppliers.
+- Paid supplier promotion and featured listings.
+
+**Note:** Online payment integration is part of the MVP, while supplier commission collection is planned for a future phase.
+
+## 13. Project Success Criteria
+
+The project will be considered successful when:
+
+- Merchants and suppliers can register and access their accounts.
+- Suppliers can list and manage wholesale products.
+- Merchants can browse products and use the shopping cart.
+- The Smart Pricing Calculator produces accurate pricing calculations.
+- Moyasar payment integration works successfully in the testing environment.
+- TomTom Maps API integration provides the required location services.
+- The application works correctly across supported screen sizes.
+- The main MVP features pass the required tests.
 
 ---
-
-# 6. High-Level Project Plan
-
-| Stage | Phase | Main Deliverable |
-|---|---|---|
-| **Stage 1** | Idea Development | Team formation and project idea selection |
-| **Stage 2** | Project Charter | Objectives, stakeholders, scope, and risks |
-| **Stage 3** | Technical Documentation | Requirements, architecture, database, and APIs |
-| **Stage 4** | MVP Development | Functional Maksab web application |
-| **Stage 5** | Project Closure | Testing, documentation, and final presentation |
-
-## Project Flow
-
-```text
-Stage 1
-Idea Development
-       ↓
-Stage 2
-Project Charter
-       ↓
-Stage 3
-Technical Documentation
-       ↓
-Stage 4
-MVP Development
-       ↓
-Stage 5
-Project Closure
-```
-# 7. Maksab's Unique Value
-
-Maksab connects home-based businesses with wholesale suppliers in one
-platform. Instead of selling products directly to customers, Maksab
-helps entrepreneurs find the materials and supplies they need to
-produce their products.
-
-The platform helps users:
-
-- Identify the materials and supplies needed for their products.
-- Discover suitable wholesale suppliers.
-- Compare available products and prices.
-- Calculate the total production cost.
-- Estimate a suitable selling price and profit margin.
-
-### Core Workflow
-
-```text
-Product Idea
-     ↓
-Required Materials
-     ↓
-Find Suitable Suppliers
-     ↓
-Compare Products & Prices
-     ↓
-Calculate Production Cost
-     ↓
-Set Selling Price
-```
-# 8. Business Model
-
-Maksab will generate revenue by connecting home-based businesses with
-wholesale suppliers.
-
-### Revenue Sources
-
-- **Supplier Commission (After the MVP):** Maksab may receive a commission
-  from suppliers for successful purchases after the MVP, when a purchase and
-  payment process is available. Supplier commissions are not part of the MVP.
-
-- **Premium Services:** In the future, business owners may pay for
-  additional features and advanced tools.
-
-- **Supplier Promotion:** Suppliers may pay for additional visibility
-  and promotional placement on the platform.
-
-The MVP will not generate revenue through supplier commissions because online
-payments are out of scope. Supplier commissions, premium services, and supplier
-promotion may be considered after the MVP.
