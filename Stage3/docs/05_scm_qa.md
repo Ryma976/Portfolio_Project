@@ -1,89 +1,78 @@
 # 5. SCM and QA Strategies
 
-## 5.0 Source Control Management (SCM)
+## 5.1 Source Control Management (SCM)
 
-We will use Git and GitHub to manage the code for a team of 4 members.
+The team of four members uses Git and GitHub to manage the code.
 
 ### Branching Strategy
-We used a simple strategy to preserve the core code, divided into three sections.
+A simple branching strategy protects the core code. It uses four types of branches.
 
+**`main`**
+*Purpose:* The final, stable version of Maksab that will be presented to evaluators and visitors.
+*Rules:*
+1. Direct pushes are not allowed.
+2. Code enters only through a merge, after it has been tested.
 
+**`development`**
+*Purpose:* The integration branch where the four members combine their finished work.
+*Rules:*
+1. Every completed feature branch is merged into `development`.
+2. After the version in `development` is tested, it is merged into `main`.
 
-### - `main`
-**Purpose:**
-This is the final and complete version of the Maksab platform, which will be presented to the evaluators and observers on the day of the presentation.
+**`feature/*`**
+*Purpose:* A separate branch for each part of the project, so that work in progress does not disrupt others.
+*Rules:*
+1. A finished feature is merged into `development`.
+2. The branch is deleted after merging.
 
-**Rules:**
-1. Direct uploading is not allowed.
-2. The code can only be entered through integration and has been previously tested.
+**`hotfix/*`**
+*Purpose:* An exceptional branch used only for urgent fixes.
 
+## 5.2 Pull Requests and Code Review
 
+1. **Open a feature branch:** The member creates a branch from `development` and works on her part.
+2. **Open a Pull Request:** When finished, she pushes the branch to GitHub and requests a merge into `development`.
+3. **Code Review:** Another team member checks that the code works correctly and matches the database design and APIs.
+4. **Merge and clean up:** After approval, the work is merged and the feature branch is deleted.
+5. **Release to `main`:** Merging `development` into `main` is done only for complete versions and requires approval from the team leaders.
 
+## 5.3 Quality Assurance Strategy
 
-### - `development`
-**Purpose:**
-It is a draft compilation for the four members, so that any member who finishes a part puts it in the development.
+### Testing Levels
 
-**Rules:**
-1. Any feature that has been completed in its own branch is integrated into development.
-2. After completing the testing of the version located in development, We transfer updates to the main page .
+| Level | What it tests | Tool | Examples |
+|---|---|---|---|
+| Unit testing | A single function or method in isolation | PyTest | Pricing formulas, `meets_moq`, `calculate_total`, `is_within_riyadh` |
+| Integration testing | API, business logic, and database working together | PyTest with the Flask test client and a test database | Register then log in; add to cart then check out; webhook updates payment, checkout, and orders |
+| API testing | Requests, responses, and status codes | Postman | Success and error cases for each endpoint |
+| Manual testing | Complete user journeys in the browser | Manual | Merchant purchase flow and supplier product listing |
 
+External services (Moyasar and TomTom) are mocked in automated tests. The payment flow is also tested manually in the Moyasar sandbox.
 
+### Code Quality Tools
+**Flake8** (Python) and **ESLint** (React) check the code for errors and style problems.
 
+### Main Test Cases
 
-###  - `feature/*`
-**Purpose:**
-A separate branch is created when starting work on a part of the project, so as not to disrupt other work.
+| Test case | Expected result |
+|---|---|
+| Merchant or supplier logs in with correct credentials | A token is returned and the dashboard opens |
+| Login with a wrong password | `401` error |
+| Registration with an existing email | `409` error |
+| Calculator with valid numbers | Correct cost, price, and profit |
+| Calculator with invalid numbers | `400` error |
+| Adding a quantity below the MOQ | `400` error |
+| Checkout with a location outside Riyadh | Checkout is rejected |
+| Successful sandbox payment | Orders are marked as paid and the cart is cleared |
+| Failed sandbox payment | Checkout is marked as failed and the cart is kept |
 
+## 5.4 Deployment Pipeline
 
-  
-**Rules:**
- 1. When we finish working on a feature in the feature section, it is integrated into development.
-2.  Once merged, it is removed from the feature list.
+Code moves from the team members' devices to the live website through three environments:
 
-  
-### - `hotfix/*`
-**Purpose:**
- An exceptional branch we use only in case of an emergency.
+* **Local (personal devices):** Each member develops and tests her own feature.
+* **Staging (`development` branch):** The combined code is deployed to a testing environment.
+* **Production (`main` branch):** The fully approved version used for the final presentation.
 
-## 5.1 Pull Requests & Code Review
+**Continuous Integration (GitHub Actions):** When code is pushed to GitHub, the code quality checks and automated tests run. Merging is allowed only if they pass.
 
-Steps to follow if a member has completed a specific feature and wants to add it to the project:
-
-1. **Open a feature branch:** The member opens a new branch from `development` and works on her part.
-2. **Request a Pull Request:** Once she finishes her work, she uploads it to GitHub and requests her code to be merged into the `development` branch.
-3. **Code Review:** Another team member checks her work to make sure it is error-free, works correctly, and matches the database and APIs.
-4. **Integration and cleaning:** After approval, the work is merged into `development` and the temporary branch is deleted to keep it clean.
-5. **Uploading to the final version (`main`):** Uploading from `development` to `main` is only for complete versions and requires approval from the team leaders.
-
-## 5.2 Quality Assurance Strategy
-How can we make sure that our website is working correctly and without errors before we display it?
-
-
-**1. Testing tools we use:**
-
-
-- **PyTest:** A code we write that automatically tests programming equations (such as calculator calculations and product prices).
-
-- **Postman:** A program we use to test APIs and make sure that the server returns the data correctly.
-
--  **Manual Testing:** We enter the site ourselves as if we were users, press the buttons, and try each option.
-  
-**2. Code Quality Tools :**
-- Automated tools (such as Flake8 for Python and ESLint for React) scan the code and make sure it is written neatly and cleanly without formatting errors.
-
-**3.Main Test Cases :**
-- Login (Merchant/Supplier).
--  The calculator and the effect of correct and incorrect numbers on it.
--  Adding products to the cart and making a mock checkout (Moyasar Sandbox).
-
- ## 5.3 Deployment Pipeline
- How does the code transfer from team members' devices until it becomes a working website on the internet?
-
-**We have three environments:**
-
- - **Local (Personal Devices):** Each member writes their own feature
- - **Staging (experimental environment - development):** We collect all member code and upload it to a testing environment.
- - **Production (final location - main):** The approved version %100 that we upload for discussion 
- - **Automated Scanning (CI - GitHub Actions):** We note that as soon as a member uploads their work to GitHub, GitHub automatically checks the code and runs tests, and if everything comes out fine, it allows us to merge it.
- 
