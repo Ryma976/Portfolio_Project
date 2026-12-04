@@ -84,8 +84,7 @@ Issues #110 and #111 appear in the `Done` column although some of their items ar
 | Live MVP | <https://maksab.website> |
 | GitHub Projects board | <https://github.com/users/shahadeissaalharbi/projects/4> |
 | Previous Trello board | [Trello board](<https://trello.com/invite/b/6accfb87d9bf5b57e794af71/ATTIb75eff0098d4dca43d6d49a797d4af11353050F1/مَكْسَب-maksab>) |
-| Source repository | [[Insert Source Repository Link](https://github.com/shahadeissaalharbi/maksab.git)
-] |
+| Source repository | [[Insert Source Repository Link](https://github.com/shahadeissaalharbi/maksab.git)] |
 | Testing documentation | [Insert link to TESTING.md] |
 | Test coverage report | [Insert coverage report link or screenshot] |
 | Sprint planning | [docs/SPRINT_PLANNING.md](docs/SPRINT_PLANNING.md) |
