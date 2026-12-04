@@ -1,48 +1,53 @@
 # Stage 3 Report: Technical Documentation
-
+ 
 **Portfolio Project – Holberton Saudi Arabia**
 **Project:** Maksab (مَكْسَب) – B2B Wholesale Marketplace & Smart Pricing Calculator
 **Team:** Reem Alanazi, Bayadir Aldossari, Shomukh Aldosari, Shahad Alharbi
-**Document Version:** 1.0
-
+**Document Version:** 1.1
+ 
 ---
-
+ 
 ## 0. User Stories and Prioritization (MoSCoW)
+ 
+Maksab is a B2B wholesale marketplace that connects merchants with suppliers of raw materials and packaging, with delivery inside Riyadh. It also provides a pricing calculator that helps merchants estimate unit cost, selling price, and profit.
+ 
+The platform has two user roles:
+ 
+* **Merchant:** browses products, manages a cart, checks out and pays, tracks orders, and uses the pricing calculator.
+* **Supplier:** lists and manages products and fulfils the orders placed with them.
+ 
+The detailed user stories, their MoSCoW priorities (Must, Should, Could, Won't Have), and the mockups are documented in `00_user_stories.md`.
+ 
 ---
-
-
-# 1. System Architecture
-
-## Overview
-Maksab uses a standard **Three-Tier Architecture** to separate the presentation layer, business logic, and database management. This ensures the system remains organized and easy to maintain.
-
----
-
-## 1.1 Architecture Components
-
-* **Frontend:** Built with **React.js** as a Single Page Application (SPA). It provides a responsive user interface for both Merchants and Suppliers to manage products, carts, and calculations.
+ 
+## 1. System Architecture
+ 
+### Overview
+Maksab uses a standard **Three-Tier Architecture** that separates the presentation layer, the business logic, and the data layer. This keeps the system organized and easy to maintain.
+ 
+### 1.1 Architecture Components
+ 
+* **Frontend:** Built with **React.js** as a Single Page Application (SPA). It provides a responsive user interface for merchants and suppliers to manage products, carts, and calculations.
 * **Backend:** Built with **Python Flask** and placed behind **Nginx** as a reverse proxy. It handles REST API routing, user authentication (JWT), and core business logic.
-* **Database:** Uses **PostgreSQL** with **SQLAlchemy ORM** to manage structured tables for users, products, carts, checkouts, and orders.
+* **Database:** Uses **PostgreSQL** with **SQLAlchemy ORM** to manage structured tables for users, products, carts, checkouts, orders, payments, and messages.
 * **External Services:**
-  * **Google Maps API:** Used for interactive location selection and verifying delivery coordinates within Riyadh boundaries.
-  * **Moyasar Payment API:** Used to process credit card payments securely and receive asynchronous updates via webhooks.
-
+  * **TomTom Maps API:** Used for interactive location selection. The backend checks that the selected coordinates are within Riyadh boundaries.
+  * **Moyasar Payment API:** Used to process card payments securely and to send asynchronous payment updates through webhooks.
+ 
+### 1.2 Data Flow Steps
+ 
+1. **User Request:** The user interacts with the React frontend (for example, logging in, placing an order, or running cost calculations).
+2. **API Call:** React sends an HTTP request with a JSON payload (and a JWT for protected routes) to Nginx, which forwards it to Flask.
+3. **Logic Processing:** Flask checks permissions, validates the input, and applies the business logic.
+4. **Database Query:** When needed, Flask reads or updates records in PostgreSQL through SQLAlchemy.
+5. **JSON Response:** Flask returns a JSON response, and React updates the screen.
+ 
 ---
-
-## 1.2 Data Flow Steps
-
-1. **User Request:** The user interacts with the React frontend (e.g., placing an order, logging in, or running cost calculations).
-2. **API Call:** React sends an HTTP request containing a JSON payload and JWT token to Nginx, which routes it to Flask.
-3. **Logic Processing:** Flask checks authentication permissions, validates input data, and processes business logic.
-4. **Database Query:** Flask interacts with PostgreSQL via SQLAlchemy ORM to fetch or update system records.
-5. **JSON Response:** Flask sends back a JSON response to React, which updates the screen immediately.
-
-
+ 
 ## 2. Database Design
----
-
-### ER Diagram
-
+ 
+### 2.1 ER Diagram
+ 
 ```mermaid
 erDiagram
     USERS ||--o{ PRODUCTS : "lists (supplier)"
@@ -52,17 +57,17 @@ erDiagram
     USERS ||--o{ ORDERS : "fulfils (supplier)"
     USERS ||--o{ MESSAGES : sends
     USERS ||--o{ MESSAGES : receives
-
+ 
     CATEGORIES ||--o{ PRODUCTS : classifies
     PRODUCTS ||--o{ CART_ITEMS : "added as"
     PRODUCTS ||--o{ ORDER_ITEMS : "ordered as"
-    PRODUCTS ||--o{ MESSAGES : "about (optional)"
-
+    PRODUCTS |o--o{ MESSAGES : "about (optional)"
+ 
     CARTS ||--o{ CART_ITEMS : contains
     CHECKOUTS ||--|{ ORDERS : "splits into"
     CHECKOUTS ||--o{ PAYMENTS : "paid by"
     ORDERS ||--|{ ORDER_ITEMS : contains
-
+ 
     USERS {
         int id PK
         string name
@@ -151,9 +156,9 @@ erDiagram
         datetime created_at
     }
 ```
-
-### Class Diagram
-
+ 
+### 2.2 Class Diagram
+ 
 ```mermaid
 classDiagram
     class User {
@@ -213,8 +218,19 @@ classDiagram
         +mark_paid(moyasar_id)
         +mark_failed()
     }
-    class Category
-    class Message
+    class Category {
+        +int id
+        +string name
+        +string type
+    }
+    class Message {
+        +int id
+        +int sender_id
+        +int receiver_id
+        +int product_id
+        +string body
+        +datetime created_at
+    }
     class AuthService {
         +register(data) User
         +login(email, password) token
@@ -238,13 +254,14 @@ classDiagram
         +suggest_price(cost_per_unit, margin) decimal
         +calculate_profit(price, cost_per_unit) decimal
     }
-
+ 
     User "1" --> "*" Product : lists
     User "1" --> "0..1" Cart : owns
     User "1" --> "*" Checkout : makes
     User "1" --> "*" Order : places / fulfils
     User "1" --> "*" Message : sends / receives
     Category "1" --> "*" Product : classifies
+    Product "0..1" --> "*" Message : subject of
     Cart "1" *-- "*" CartItem : contains
     Checkout "1" *-- "1..*" Order : splits into
     Checkout "1" --> "*" Payment : paid by
@@ -257,50 +274,48 @@ classDiagram
     PaymentService ..> Payment : creates
     AuthService ..> User : uses
 ```
-
-
+ 
+---
+ 
 ## 3. Sequence Diagrams
----
-
-This section shows sequence diagrams for 3 key use cases in the Maksab platform.
-
----
-
+ 
+This section shows sequence diagrams for three key use cases in the Maksab platform.
+ 
 ### 3.1 Use Case 1: User Registration and Login
-
-**Description:** This use case is similar to that of a new user with an account on the Maksab platform and their first session the user must first complete the registraton form and select merchant role this user interface sends the data to the backend which checks the database to ensure the email address is not already in use If it is user receives an error message the backend on the other hand records the password and stores the account then when the user starts the corresponding input is verified using the recorded hash and if possible jwt code is generated which the backend stores and sends with each final order We never compared our plan to the script plan because it doesnot expose the entire databas
-
+ 
+**Description:** A new user fills in the registration form and selects a role (merchant or supplier). The frontend sends the data to the backend, which checks that the email address is not already in use. If it is, the user receives an error message. Otherwise, the backend hashes the password and saves the account. At login, the backend compares the entered password with the stored hash. If it matches, the backend generates a JWT and returns it with the user profile. The frontend saves the token and sends it with every protected request. Plain-text passwords are never stored.
+ 
 ```mermaid
 sequenceDiagram
     actor User
     participant Frontend
     participant Backend
     participant Database
-
+ 
     User->>Frontend: Fill registration form & pick role
     Frontend->>Backend: POST /api/auth/register
     Backend->>Database: Check if email exists
     Database-->>Backend: Email check result
-
+ 
     alt Email exists
         Backend-->>Frontend: Error: Email already registered
         Frontend-->>User: Show registration error
-    else Email new
+    else Email is new
         Backend->>Backend: Hash password
         Backend->>Database: Save new user
         Database-->>Backend: User saved
         Backend-->>Frontend: Account created
         Frontend-->>User: Show success message
     end
-
+ 
     User->>Frontend: Enter email & password
     Frontend->>Backend: POST /api/auth/login
     Backend->>Database: Get user by email
     Database-->>Backend: User data & password hash
     Backend->>Backend: Check password
-
+ 
     alt Password correct
-        Backend->>Backend: Generate JWT token
+        Backend->>Backend: Generate JWT
         Backend-->>Frontend: Return token & profile
         Frontend->>Frontend: Save token
         Frontend-->>User: Open dashboard
@@ -309,79 +324,75 @@ sequenceDiagram
         Frontend-->>User: Show login error
     end
 ```
-
----
-
+ 
 ### 3.2 Use Case 2: Checkout and Payment Flow
-
-**Description:** this application explains how sellers process purchas in hopping cart first they enter the delivery addres found on the card and click the checkout button then they verify that the postal code is in riyadh and scan the products in the cart according to the seller they create payment form and enter the details of the paid order for each busine this information is sent directly from the browser to Myasar then forwarded to our payment server the user interface then redirects it to the payment server to create recipient once the bank transfer is complete the seller contacts their bank for confirmation Myasar notifi the payment server via web link that the payment has not been received before check its status myasar then verifies the payment If the payment is confirm all orders are considered paid the cart status changes to fail and the remain balance is deducted the seller is then notified that the payment has not been processed
-
+ 
+**Description:** The merchant selects a delivery location on the map and clicks "Checkout". The backend verifies that the coordinates are inside Riyadh, groups the cart items by supplier, and creates one checkout with a separate order for each supplier, all pending payment. The merchant then enters the card details, which are sent directly from the browser to Moyasar in exchange for a token. The frontend sends this token to the backend, which creates the payment and returns a link to the bank verification page. After verification, Moyasar notifies the backend through a webhook, and the backend confirms the payment status and amount with Moyasar. If the payment succeeded, the checkout and its orders are marked as paid and the cart is cleared. If it failed, the checkout and payment are marked as failed and the cart is kept so the merchant can try again.
+ 
 ```mermaid
 sequenceDiagram
     actor Merchant
     participant Frontend
     participant Backend
-    participant Maps as Google Maps
+    participant Maps as TomTom
     participant Database
     participant Moyasar
-
+ 
     Merchant->>Frontend: Select location on map
     Frontend->>Maps: Load map & get location
     Maps-->>Frontend: Return coordinates
-
+ 
     Merchant->>Frontend: Click "Checkout"
     Frontend->>Backend: POST /api/checkouts
     Backend->>Backend: Check if inside Riyadh
     Backend->>Database: Get cart items per supplier
     Database-->>Backend: Cart items
-    Backend->>Database: Create checkout & orders (Status: Pending)
+    Backend->>Database: Create checkout & orders (pending_payment)
     Database-->>Backend: Saved
-    Backend-->>Frontend: Return Checkout ID & Total
-
+    Backend-->>Frontend: Return checkout ID & total
+ 
     Merchant->>Frontend: Enter card details
-    Frontend->>Moyasar: Send card info for token
+    Frontend->>Moyasar: Send card info to create token
     Moyasar-->>Frontend: Return payment token
-    Frontend->>Backend: POST /api/payments (Send token)
-    Backend->>Moyasar: Process payment
-    Moyasar-->>Backend: Return bank redirect link
-    Backend-->>Frontend: Send redirect link
+    Frontend->>Backend: POST /api/payments (checkout ID & token)
+    Backend->>Moyasar: Create payment
+    Moyasar-->>Backend: Return bank verification link
+    Backend->>Database: Save payment (pending)
+    Backend-->>Frontend: Return redirect link
     Frontend->>Merchant: Redirect to bank verification
-
+ 
     Merchant->>Moyasar: Complete bank verification
-    Moyasar-->>Backend: Webhook: Payment status update
+    Moyasar->>Backend: POST /api/payments/webhook
+    Backend-->>Moyasar: 200 OK
     Backend->>Moyasar: Verify payment status & amount
-    Moyasar-->>Backend: Confirmed
-
-    alt Payment Success
-        Backend->>Database: Update status to "Paid"
+    Moyasar-->>Backend: Verified result
+ 
+    alt Payment successful
+        Backend->>Database: Mark payment, checkout & orders as paid
         Backend->>Database: Clear cart
-        Backend-->>Moyasar: 200 OK
         Frontend-->>Merchant: Show order confirmation
-    else Payment Failed
-        Backend->>Database: Update status to "Failed"
-        Backend-->>Moyasar: 200 OK
+    else Payment failed
+        Backend->>Database: Mark payment & checkout as failed
         Frontend-->>Merchant: Show payment failed
     end
 ```
-
----
-
+ 
 ### 3.3 Use Case 3: Pricing Calculator
-
-**Description:** this use case shows how merchant estimates the selle price of product the Merchant enters the material packag and labor costs the number of units produced and the desired profit margin the backend first validates the numbers and if they are invalid it returns an error that the frontend displays otherwise it calculates the cost per unit the suggest sell price and the profit per unit then returns them to be shown on the screen nothing is save since the calculator is stateles
-
+ 
+**Description:** This use case shows how a merchant estimates the selling price of a product. The merchant enters the material, packaging, and labor costs, the number of units produced, and the desired profit margin. The backend validates the values. If they are invalid, it returns an error that the frontend displays. Otherwise, it calculates the cost per unit, the suggested selling price, and the profit per unit, and returns them to be shown on the screen. Nothing is saved, because the calculator is stateless.
+ 
 ```mermaid
 sequenceDiagram
     actor Merchant
     participant Frontend
     participant Backend
-
-    Merchant->>Frontend: Enter costs, quantity & profit %
+ 
+    Merchant->>Frontend: Enter costs, quantity & profit margin
     Frontend->>Backend: POST /api/calculator/price
-
+ 
     alt Valid numbers
         Backend->>Backend: Calculate total & unit cost
-        Backend->>Backend: Calculate selling price & net profit
+        Backend->>Backend: Calculate selling price & profit
         Backend-->>Frontend: Return calculated values
         Frontend-->>Merchant: Show cost, price & profit
     else Invalid numbers
@@ -389,48 +400,204 @@ sequenceDiagram
         Frontend-->>Merchant: Show input error
     end
 ```
-
+ 
 ---
-
-
-# 4. API Specifications
-
-## Overview
-All internal endpoints use the base path `/api`. Requests and responses exchange data in standard JSON format. Protected routes require a valid JWT Bearer token in the `Authorization` header.
-
----
-
-## External Integrations
-
-* **Google Maps API:** Displays map interfaces on the frontend for location pinning and coordinate extraction.
-* **Moyasar API:** Manages payment processing, 3D Secure bank redirects, and webhook payment confirmations.
-
----
-
-## Core API Endpoints
-
-### 1. Authentication
-* `POST /api/auth/register` - Registers a new user account (Merchant or Supplier).
-* `POST /api/auth/login` - Authenticates user credentials and returns a JWT token.
-
-### 2. Products
-* `GET /api/products` - Fetches available products with optional filtering.
-* `POST /api/products` - Adds a new product listing (Suppliers only).
-
-### 3. Cart & Checkout
-* `POST /api/cart` - Updates or adds items to the active cart.
-* `POST /api/checkouts` - Converts cart items into orders and validates Riyadh delivery boundaries.
-
-### 4. Pricing Calculator
-* `POST /api/calculator/price` - Calculates material, packaging, and labor inputs to output unit production costs and suggested pricing.
-
----
-
-## Request & Response Example
-
-### Endpoint: `POST /api/calculator/price`
-
-**Request Payload:**
+ 
+## 4. API Specifications
+ 
+### 4.1 Overview
+All internal endpoints use the base path `/api`. Requests and responses use JSON. Protected routes require a JWT Bearer token in the `Authorization` header.
+ 
+Errors use one common format:
+ 
+```json
+{ "error": "Description of what went wrong" }
+```
+ 
+### 4.2 External Integrations
+ 
+* **TomTom Maps API:** Displays the map on the frontend for location pinning and coordinate extraction. It was chosen because it provides a web maps SDK with interactive pin selection, along with search and routing services that can support delivery features.
+* **Moyasar API:** Handles payment processing, 3D Secure bank redirects, and webhook payment notifications.
+ 
+### 4.3 Endpoint Summary
+ 
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a new account | Public |
+| POST | `/api/auth/login` | Log in and receive a JWT | Public |
+| GET | `/api/products` | List products with optional filtering | Public |
+| POST | `/api/products` | Add a product | Supplier |
+| POST | `/api/cart` | Add or update a cart item | Merchant |
+| POST | `/api/checkouts` | Create a checkout and orders from the cart | Merchant |
+| POST | `/api/payments` | Start a payment for a checkout | Merchant |
+| POST | `/api/payments/webhook` | Receive payment updates | Moyasar (secret token) |
+| POST | `/api/calculator/price` | Calculate cost, price, and profit | Merchant |
+ 
+### 4.4 Request and Response Schemas
+ 
+#### `POST /api/auth/register`
+ 
+Request:
+```json
+{
+  "name": "Sara Ahmed",
+  "email": "sara@example.com",
+  "password": "StrongPass123",
+  "phone": "0500000000",
+  "role": "merchant",
+  "business_name": "Sara Sweets"
+}
+```
+Response `201 Created`:
+```json
+{ "id": 1, "email": "sara@example.com", "role": "merchant" }
+```
+Errors: `400` invalid input, `409` email already registered.
+ 
+#### `POST /api/auth/login`
+ 
+Request:
+```json
+{ "email": "sara@example.com", "password": "StrongPass123" }
+```
+Response `200 OK`:
+```json
+{
+  "token": "<jwt>",
+  "user": { "id": 1, "name": "Sara Ahmed", "role": "merchant" }
+}
+```
+Errors: `401` invalid credentials.
+ 
+#### `GET /api/products`
+ 
+Optional query parameters: `category_id`, `supplier_id`, `search`.
+ 
+Response `200 OK`:
+```json
+{
+  "products": [
+    {
+      "id": 10,
+      "supplier_id": 2,
+      "category_id": 3,
+      "name": "Kraft Paper Box",
+      "price": 1.5,
+      "unit": "piece",
+      "moq": 100,
+      "stock_status": "in_stock",
+      "image_url": "https://example.com/box.jpg"
+    }
+  ]
+}
+```
+ 
+#### `POST /api/products`
+ 
+Request:
+```json
+{
+  "category_id": 3,
+  "name": "Kraft Paper Box",
+  "description": "Food-safe packaging box",
+  "price": 1.5,
+  "unit": "piece",
+  "moq": 100,
+  "stock_status": "in_stock",
+  "image_url": "https://example.com/box.jpg"
+}
+```
+Response `201 Created`:
+```json
+{ "id": 10, "supplier_id": 2, "name": "Kraft Paper Box" }
+```
+Errors: `400` invalid input, `401` not logged in, `403` not a supplier.
+ 
+#### `POST /api/cart`
+ 
+Request:
+```json
+{ "product_id": 10, "quantity": 200 }
+```
+Response `200 OK`:
+```json
+{
+  "cart_id": 5,
+  "items": [
+    { "item_id": 7, "product_id": 10, "quantity": 200, "subtotal": 300.0 }
+  ],
+  "total": 300.0
+}
+```
+Errors: `400` quantity below MOQ or product out of stock, `404` product not found.
+ 
+#### `POST /api/checkouts`
+ 
+Request:
+```json
+{
+  "delivery_address": "Al Olaya, Riyadh",
+  "latitude": 24.6949,
+  "longitude": 46.6803
+}
+```
+Response `201 Created`:
+```json
+{
+  "checkout_id": 20,
+  "total": 300.0,
+  "status": "pending_payment",
+  "orders": [
+    { "order_id": 31, "supplier_id": 2, "total": 300.0 }
+  ]
+}
+```
+Errors: `400` empty cart or location outside Riyadh.
+ 
+#### `POST /api/payments`
+ 
+Request:
+```json
+{ "checkout_id": 20, "token": "token_xxxxxxxx" }
+```
+Response `201 Created`:
+```json
+{
+  "payment_id": 12,
+  "status": "pending",
+  "redirect_url": "<bank verification URL>"
+}
+```
+The amount is taken from the checkout record in the database, not from the client.
+ 
+Errors: `400` invalid token, `404` checkout not found, `409` checkout already paid.
+ 
+#### `POST /api/payments/webhook`
+ 
+Request (sent by Moyasar, main fields only; Moyasar amounts are in halalas):
+```json
+{
+  "type": "payment_paid",
+  "secret_token": "<webhook secret>",
+  "data": {
+    "id": "<moyasar payment id>",
+    "status": "paid",
+    "amount": 30000,
+    "currency": "SAR"
+  }
+}
+```
+Response `200 OK`:
+```json
+{ "received": true }
+```
+The backend checks `secret_token`, then verifies the payment status and amount with Moyasar before updating any record.
+ 
+Errors: `401` invalid secret token.
+ 
+#### `POST /api/calculator/price`
+ 
+Request:
 ```json
 {
   "material_cost": 20.0,
@@ -440,9 +607,7 @@ All internal endpoints use the base path `/api`. Requests and responses exchange
   "profit_margin": 30
 }
 ```
-----
-### Response Example (200 OK)
-
+Response `200 OK`:
 ```json
 {
   "total_production_cost": 35.0,
@@ -451,114 +616,110 @@ All internal endpoints use the base path `/api`. Requests and responses exchange
   "expected_profit_per_unit": 1.5
 }
 ```
-
-
-## 5. SCM and QA Strategies
-
-## 5.0 Source Control Management (SCM)
-
-We will use Git and GitHub to manage the code for a team of 4 members.
-
-### Branching Strategy
-We used a simple strategy to preserve the core code, divided into three sections.
-
-
-
-### - `main`
-**Purpose:**
-This is the final and complete version of the Maksab platform, which will be presented to the evaluators and observers on the day of the presentation.
-
-**Rules:**
-1. Direct uploading is not allowed.
-2. The code can only be entered through integration and has been previously tested.
-
-
-
-
-### - `development`
-**Purpose:**
-It is a draft compilation for the four members, so that any member who finishes a part puts it in the development.
-
-**Rules:**
-1. Any feature that has been completed in its own branch is integrated into development.
-2. After completing the testing of the version located in development, We transfer updates to the main page .
-
-
-
-
-###  - `feature/*`
-**Purpose:**
-A separate branch is created when starting work on a part of the project, so as not to disrupt other work.
-
-
-  
-**Rules:**
- 1. When we finish working on a feature in the feature section, it is integrated into development.
-2.  Once merged, it is removed from the feature list.
-
-  
-### - `hotfix/*`
-**Purpose:**
- An exceptional branch we use only in case of an emergency.
-
-## 5.1 Pull Requests & Code Review
-
-Steps to follow if a member has completed a specific feature and wants to add it to the project:
-
-1. **Open a feature branch:** The member opens a new branch from `development` and works on her part.
-2. **Request a Pull Request:** Once she finishes her work, she uploads it to GitHub and requests her code to be merged into the `development` branch.
-3. **Code Review:** Another team member checks her work to make sure it is error-free, works correctly, and matches the database and APIs.
-4. **Integration and cleaning:** After approval, the work is merged into `development` and the temporary branch is deleted to keep it clean.
-5. **Uploading to the final version (`main`):** Uploading from `development` to `main` is only for complete versions and requires approval from the team leaders.
-
-## 5.2 Quality Assurance Strategy
-How can we make sure that our website is working correctly and without errors before we display it?
-
-
-**1. Testing tools we use:**
-
-
-- **PyTest:** A code we write that automatically tests programming equations (such as calculator calculations and product prices).
-
-- **Postman:** A program we use to test APIs and make sure that the server returns the data correctly.
-
--  **Manual Testing:** We enter the site ourselves as if we were users, press the buttons, and try each option.
-  
-**2. Code Quality Tools :**
-- Automated tools (such as Flake8 for Python and ESLint for React) scan the code and make sure it is written neatly and cleanly without formatting errors.
-
-**3.Main Test Cases :**
-- Login (Merchant/Supplier).
--  The calculator and the effect of correct and incorrect numbers on it.
--  Adding products to the cart and making a mock checkout (Moyasar Sandbox).
-
- ## 5.3 Deployment Pipeline
- How does the code transfer from team members' devices until it becomes a working website on the internet?
-
-**We have three environments:**
-
- - **Local (Personal Devices):** Each member writes their own feature
- - **Staging (experimental environment - development):** We collect all member code and upload it to a testing environment.
- - **Production (final location - main):** The approved version %100 that we upload for discussion 
- - **Automated Scanning (CI - GitHub Actions):** We note that as soon as a member uploads their work to GitHub, GitHub automatically checks the code and runs tests, and if everything comes out fine, it allows us to merge it.
+The profit margin is a percentage of the selling price:
  
-
-## Technical Justifications
-
-Here are the main reasons behind our technology choices:
-
-- **React:** Chosen for the frontend due to its component-based structure, which allows us to reuse code and build interactive screens like the pricing calculator and shopping cart easily.
-- **Flask & Python:** Flask is a lightweight and simple framework for creating REST APIs, while Python provides clear syntax for writing backend logic and pricing formulas.
-- **PostgreSQL:** Selected as our relational database to reliably store structured data, such as users, supplier products, and orders.
-- **Moyasar:** Integrated for payments because it supports local payment methods (Mada and Apple Pay) and offers a simple sandbox mode for testing.
-- **Nginx & Gunicorn:** Nginx serves as a web server for static frontend files and a reverse proxy, while Gunicorn runs the Flask backend efficiently.
-
-
-
-# Final Technical Documentation Summary
-
-This Technical Documentation includes:
-
+* `suggested_price = cost_per_unit / (1 - profit_margin / 100)`
+* `expected_profit = suggested_price - cost_per_unit`
+ 
+Errors: `400` negative costs, quantity not greater than zero, or margin outside the range 0 to less than 100.
+ 
+---
+ 
+## 5. SCM and QA Strategies
+ 
+### 5.1 Source Control Management (SCM)
+ 
+The team of four members uses Git and GitHub to manage the code.
+ 
+#### Branching Strategy
+A simple branching strategy protects the core code. It uses four types of branches.
+ 
+**`main`**
+*Purpose:* The final, stable version of Maksab that will be presented to evaluators and visitors.
+*Rules:*
+1. Direct pushes are not allowed.
+2. Code enters only through a merge, after it has been tested.
+ 
+**`development`**
+*Purpose:* The integration branch where the four members combine their finished work.
+*Rules:*
+1. Every completed feature branch is merged into `development`.
+2. After the version in `development` is tested, it is merged into `main`.
+ 
+**`feature/*`**
+*Purpose:* A separate branch for each part of the project, so that work in progress does not disrupt others.
+*Rules:*
+1. A finished feature is merged into `development`.
+2. The branch is deleted after merging.
+ 
+**`hotfix/*`**
+*Purpose:* An exceptional branch used only for urgent fixes.
+ 
+### 5.2 Pull Requests and Code Review
+ 
+1. **Open a feature branch:** The member creates a branch from `development` and works on her part.
+2. **Open a Pull Request:** When finished, she pushes the branch to GitHub and requests a merge into `development`.
+3. **Code Review:** Another team member checks that the code works correctly and matches the database design and APIs.
+4. **Merge and clean up:** After approval, the work is merged and the feature branch is deleted.
+5. **Release to `main`:** Merging `development` into `main` is done only for complete versions and requires approval from the team leaders.
+ 
+### 5.3 Quality Assurance Strategy
+ 
+#### Testing Levels
+ 
+| Level | What it tests | Tool | Examples |
+|---|---|---|---|
+| Unit testing | A single function or method in isolation | PyTest | Pricing formulas, `meets_moq`, `calculate_total`, `is_within_riyadh` |
+| Integration testing | API, business logic, and database working together | PyTest with the Flask test client and a test database | Register then log in; add to cart then check out; webhook updates payment, checkout, and orders |
+| API testing | Requests, responses, and status codes | Postman | Success and error cases for each endpoint |
+| Manual testing | Complete user journeys in the browser | Manual | Merchant purchase flow and supplier product listing |
+ 
+External services (Moyasar and TomTom) are mocked in automated tests. The payment flow is also tested manually in the Moyasar sandbox.
+ 
+#### Code Quality Tools
+**Flake8** (Python) and **ESLint** (React) check the code for errors and style problems.
+ 
+#### Main Test Cases
+ 
+| Test case | Expected result |
+|---|---|
+| Merchant or supplier logs in with correct credentials | A token is returned and the dashboard opens |
+| Login with a wrong password | `401` error |
+| Registration with an existing email | `409` error |
+| Calculator with valid numbers | Correct cost, price, and profit |
+| Calculator with invalid numbers | `400` error |
+| Adding a quantity below the MOQ | `400` error |
+| Checkout with a location outside Riyadh | Checkout is rejected |
+| Successful sandbox payment | Orders are marked as paid and the cart is cleared |
+| Failed sandbox payment | Checkout is marked as failed and the cart is kept |
+ 
+### 5.4 Deployment Pipeline
+ 
+Code moves from the team members' devices to the live website through three environments:
+ 
+* **Local (personal devices):** Each member develops and tests her own feature.
+* **Staging (`development` branch):** The combined code is deployed to a testing environment.
+* **Production (`main` branch):** The fully approved version used for the final presentation.
+ 
+**Continuous Integration (GitHub Actions):** When code is pushed to GitHub, the code quality checks and automated tests run. Merging is allowed only if they pass.
+ 
+---
+ 
+## 6. Technical Justifications
+ 
+* **React:** Its component-based structure allows code reuse and makes interactive screens, such as the pricing calculator and shopping cart, easier to build.
+* **Flask and Python:** Flask is a lightweight framework for REST APIs, and Python's clear syntax suits the backend logic and pricing formulas.
+* **PostgreSQL:** A relational database that reliably stores structured data such as users, products, and orders.
+* **TomTom Maps API:** Provides interactive location selection and coordinates, which are needed to limit delivery to Riyadh.
+* **Moyasar:** Supports local payment methods (mada and Apple Pay) and offers a sandbox mode for testing.
+* **Nginx and Gunicorn:** Nginx serves the frontend files and acts as a reverse proxy, while Gunicorn runs the Flask application.
+ 
+---
+ 
+## Summary
+ 
+This technical documentation covers:
+ 
 * User Stories and Prioritization
 * System Architecture
 * Database Design
@@ -566,14 +727,4 @@ This Technical Documentation includes:
 * API Specifications
 * SCM and QA Strategies
 * Technical Justifications
-
-### Team
-
-**Reem Alanazi**
-**Bayadir Aldossari**
-**Shomukh Aldosari**
-**Shahad Alharbi**
-
-### Document Version
-
-**1.0**
+ 
