@@ -8,7 +8,7 @@ For the MVP we are working on the four modules from Stage 2:
 - Smart Pricing Calculator
 - Wholesale Marketplace
 - Direct Payment with Moyasar (test mode)
-- Location & Maps: Google Maps and delivery fee by distance
+- Location & Maps: TomTom Maps and delivery fee by distance
 
 The users are:
 - **Merchant (الأسرة المنتجة):** has a home business and buys raw materials and packaging in bulk.
@@ -87,4 +87,5 @@ Figma: https://prong-high-33840094.figma.site
 | 5 | Checkout (map, delivery fee, payment) | US-13, 14, 15 | [05-checkout-map.png](../images/05-checkout-map.png) |
 | 6 | Pricing calculator | US-11, 12 | [06-pricing-calculator.png](../images/06-pricing-calculator.png) |
 | 7 | Supplier dashboard | US-03, 04, 05, 06 | [07-supplier-dashboard.png](../images/07-supplier-dashboard.png) |
-| 8 | My orders | US-16 |
+| 8 | My orders | US-16 | [08-order-history.png](../images/08-order-history.png) |
+
