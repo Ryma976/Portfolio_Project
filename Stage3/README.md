@@ -12,7 +12,7 @@ A B2B marketplace and pricing calculator designed to connect suppliers with reta
 - **Frontend:** React
 - **Backend:** Python (Flask)
 - **Database:** PostgreSQL
-- **Integrations:** Moyasar Payment Gateway, Google Maps API
+- **Integrations:** Moyasar Payment Gateway, TomTom Maps API
 
 ## 📚 Technical Documentation
 The complete technical documentation is compiled in [`TECHNICAL_REPORT.md`](./TECHNICAL_REPORT.md).
@@ -32,3 +32,4 @@ You can also view the individual section files in the [`docs/`](./docs/) directo
 cd backend
 pip install -r requirements.txt
 flask run
+
